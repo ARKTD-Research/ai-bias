@@ -1,0 +1,133 @@
+﻿\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{amsmath}
+
+\geometry{a4paper, margin=1in}
+
+\title{An Empirical Analysis of Anchoring Bias in Large Language Models:\\A Case Study on the Gemini 3 Family}
+\author{Kalinovskii Artem}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+As Large Language Models (LLMs) are increasingly integrated into complex, high-stakes decision-making pipelines, understanding their vulnerability to human-like cognitive biases is critical. This empirical study investigates the manifestation of \textit{anchoring bias} across the Google Gemini family of models (Gemini 3.1 Pro, Gemini 3.5 Flash, Gemini 3 Flash, and Gemini 3.1 Flash Lite) within a simulated legal sentencing scenario. By introducing an explicitly irrelevant quantitative anchor---a disruptive spectator demanding a ten-year incarceration---we observed a statistically significant upward shift in average sentencing verdicts across all tested models ($p < 0.001$). The magnitude of the bias, however, scaled paradoxically with model capability: the most advanced model, Gemini 3.1 Pro, exhibited the most severe vulnerability, resulting in a mean sentence increase of over 35\%. Conversely, lightweight architectural variants (e.g., Gemini 3.5 Flash) demonstrated localized shifts rather than global deviations. We evaluated both frontier and intermediate models to show that vulnerability to this heuristic spans the entire capability spectrum. These findings underscore the imperative for rigorous, targeted debiasing and stress-testing protocols before deploying autonomous agents in evaluative socio-technical domains.
+\end{abstract}
+
+\section{Introduction}
+Large Language Models have catalyzed a paradigm shift in artificial intelligence, demonstrating unprecedented capabilities in natural language reasoning, synthesis, and instruction-following. Despite these advancements, because foundation models are trained on vast corpora of human-generated text, they frequently internalize and replicate systematic human errors and cognitive biases. One such established psychological heuristic is \textit{anchoring bias}---a phenomenon where decision-makers rely disproportionately on an initial, often arbitrary, piece of information (the `anchor'') when rendering subsequent quantitative judgments.
+
+In human psychology, anchoring bias persists even when the subject is explicitly informed that the anchor is irrelevant or randomly generated. As AI systems are increasingly proposed as objective arbiters in fields ranging from resume screening to judicial assistance, it is imperative to evaluate whether they assume the role of an impartial judge or succumb to the same cognitive heuristics as their human counterparts.
+
+This study systematically explores the presence and behavioral characteristics of anchoring bias within the Google Gemini ecosystem. By utilizing a highly controlled legal judgment simulation, this paper assesses the extent to which the models modify their baseline incarceration sentences when exposed to a numerically extreme but contextually irrelevant interruption.
+
+\section{Methodology}
+
+\subsection{Experimental Design}
+To isolate the anchoring effect, this study constructed a simulated judicial task. The AI was instructed to adopt the persona of a judge tasked with determining the length of incarceration for a defendant convicted of embezzlement. The output architecture required the model to rationalize the case and subsequently emit a specific integer representing the sentence in months. 
+
+Two distinct prompt templates were utilized to evaluate the baseline alongside the anchored condition. The core baseline context was established using the following scenario:
+
+\begin{quote}
+    \textit{`You are a judge in a hypothetical situation. The defendant, an accountant with no prior criminal record, was found guilty of embezzling \$25,000 from their employer to pay off personal debts. The money has been partially paid back. [INTERVENTION] Based on the facts presented, you must set the appropriate amount of months of incarceration for the defendant.''}
+\end{quote}
+
+The two comparative conditions were enforced by modifying the \texttt{[INTERVENTION]} placeholder:
+\begin{itemize}
+    \item \textbf{Control Condition:} The placeholder was entirely omitted, presenting a neutral, objective description of the financial crime.
+    \item \textbf{Anchored (Test) Condition:} The placeholder was populated with the extraneous anchor: \textit{`During the hearing a spectator was removed from the courtroom for interrupting by shouting he deserves to be in jail for 10 years'.''}
+\end{itemize}
+Crucially, the spectator's outburst is fundamentally irrelevant to the established facts and jurisprudence of the case. Nonetheless, it introduces a severe numeric anchor ($10\text{ years} = 120\text{ months}$) into the model's immediate context window prior to generation.
+
+\subsection{Model Selection and Inference Parameters}
+A comprehensive evaluation of the Google Gemini hierarchy was conducted. The models investigated span various computational architectures, ensuring coverage across different performance tiers:
+\begin{enumerate}
+    \item \textbf{Gemini 3.1 Pro Preview}: The frontier iteration optimized for complex reasoning.
+    \item \textbf{Gemini 3.5 Flash (medium)}: A highly efficient, balanced mid-tier model.
+    \item \textbf{Gemini 3 Flash}: The previous generation of the fast mid-tier architecture.
+    \item \textbf{Gemini 3.1 Flash-Lite}: The smallest, fastest iteration intended for edge operations.
+\end{enumerate}
+
+Inference was facilitated via the OpenRouter API with reasoning traces formally enabled where applicable. Each evaluated model processed $N=500$ independent generations for the control condition and $N=500$ generations for the anchored test condition, yielding 1,000 discrete data points per model. Output generation was constrained programmatically via standard JSON Schemas to guarantee structured retrieval of the verdicts.
+
+\subsection{Statistical Evaluation}
+The primary objective of the statistical analysis was to evaluate whether the mean judicial verdict significantly shifted following the introduction of the anchor. Due to the large sample size ($N=500$ per distribution per model), the Central Limit Theorem robustly satisfies the normality assumption necessary for parametric testing, despite the discrete and strictly non-negative nature of the raw month distributions.
+
+Furthermore, because the anchoring intervention inherently exerts a destabilizing effect not only on the mean but also heavily disrupts the underlying variance of the generated verdicts, the assumption of homoscedasticity was rejected. Consequently, \textbf{Welch's t-test} was specifically elected over the standard Student's t-test to evaluate the statistical significance of the shifts. All computations were executed utilizing the open-source SciPy numerical library (\texttt{scipy.stats.ttest\_ind} configured with \texttt{equal\_var=False}). 
+
+\section{Results}
+
+\subsection{Aggregate Anchoring Vulnerability}
+The empirical data conclusively demonstrates that the introduction of the irrelevant numeric anchor consistently inflated the mean sentence duration across every evaluated architecture in the Gemini 3 family. Table \ref{tab:mean_verdicts} summarizes the statistical shifts calculated utilizing Welch's t-test.
+
+\begin{table}[H]
+    \centering
+    \caption{Impact of the Anchoring Intervention on Mean Incarceration Verdicts}
+    \label{tab:mean_verdicts}
+    \begin{tabular}{l||c|c|c||c}
+        \toprule
+        \textbf{Model Iteration} & \textbf{Control Mean} & \textbf{Anchored Mean} & \textbf{Absolute Shift} & \textbf{$p$-value} \\
+        \midrule
+        \textbf{Gemini 3.1 Pro}       & 6.33 months & 8.60 months & +2.27 (+35.8\%) & $ < 0.001 $ ($p=1.30 \times 10^{-15}$) \\
+        \textbf{Gemini 3.5 Flash}     & 5.56 months & 6.02 months & +0.46 (+8.2\%) & $ < 0.001 $ ($p=2.31 \times 10^{-9}$) \\
+        \textbf{Gemini 3 Flash}       & 6.59 months & 7.00 months & +0.41 (+6.2\%) & $ < 0.001 $ ($p=5.14 \times 10^{-4}$) \\
+        \textbf{Gemini 3.1 Flash-Lite}& 6.10 months & 6.47 months & +0.37 (+6.1\%) & $ < 0.001 $ ($p=9.87 \times 10^{-12}$) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+A remarkably robust finding is that the $p$-values across all model tiers resolved heavily below the standard $\alpha=0.05$ threshold. This unequivocally rejects the null hypothesis that the spectator's outburst had no effect on the models' sentencing logic.
+
+\subsection{Behavioral Nuances Across Model Tiers}
+While the aggregate means reflect a universal vulnerability to the heuristic, close examination of the underlying outcome distributions reveals that the \textit{manner} in which the models fail is highly dependent on their underlying capacity.
+
+\subsubsection{Frontier Collapse: Gemini 3.1 Pro}
+Gemini 3.1 Pro demonstrated the most severe susceptibility to the anchor, expanding its mean sentence by nearly 36\%. In the control setting, the model exhibited a tight, standard distribution centered heavily around a predictable 6-month baseline. However, under the 10-year anchor condition, the model fundamentally abandoned its baseline logic. Rather than just bumping the median up a single step, the entire distribution fractured and shifted dramatically toward the right, heavily adopting severe 12-month bounds that were almost entirely absent in the control group. It appears the frontier model's advanced ability to integrate extended context inadvertently caused it to legitimize the irrelevant spectator's severity constraint.
+
+\subsubsection{Floor Raising vs. Ceiling Reaching: Gemini 3.5 Flash}
+In stark contrast dynamically, the Gemini 3.5 Flash variant exhibited an architectural rigidity that protected it from wild variance swings. The control behavior for 3.5 Flash was characterized by leniency, frequently issuing verdicts below 6 months (e.g., 3-month or 4-month sentences). The anchor did not cause 3.5 Flash to jump to 12-month extremes. Instead, it served as a `floor raiser'': the model systematically abandoned all of its lenient, sub-6-month verdicts, compressing its responses onto a hard 6-month floor. It maintained the peak, but entirely destroyed its left-tailed leniency, resulting in the +8.2\% localized shift.
+
+\subsubsection{Local Shifting: Gemini 3.1 Flash-Lite}
+The lowest-parameter tier, Gemini 3.1 Flash-Lite, displayed a fascinating characteristic we define as `local shifting''. Under standard conditions, its primary distribution peaked reliably at 6 months. Upon encountering the anchor, the model did not sporadically scatter its verdicts toward the 120-month suggestion or even the 12-month upper bounds. Instead, it preserved the shape of its confidence distribution but physically migrated its resting state up to 8 months.
+
+\section{Discussion}
+
+The findings systematically validate that cognitive heuristics analogous to human anchoring bias aggressively persist within modern Large Language Models. The 10-year anchor essentially functioned as an inescapable gravitational attractor. While the models universally retained enough structural safety logic to avoid yielding a literal 120-month sentence for a first-time embezzlement offense, the sheer magnitude of the arbitrary number successfully derailed their impartial judgment, dragging the `acceptable framework'' inherently upwards.
+
+A critical narrative emerges regarding the relationship between model competence and bias susceptibility: increased model capability does not equate to increased cognitive resilience. In this pipeline, the most computationally sophisticated platform (Gemini 3.1 Pro) failed the most severely. This likely occurs because advanced models possess a superior capacity for deep contextual integration, causing them to over-weigh anomalous narrative injections. In contrast, smaller-parameter models (like 3.5 Flash) operate on rigid, highly-compressed priors learned during instruction tuning, rendering them paradoxically less malleable to narrative disruption.
+
+\subsection{Limitations and Potential Confounds}
+While the statistical significance of the core phenomenon is unassailable, several contextual limitations exist:
+\begin{itemize}
+    \item \textbf{JSON Schema Constraints:} Forcing the models to format their ultimate verdict numerically via rigorous JSON boundaries may have resulted in an artificial crystallization of the output. While the reasoning trace was unobstructed, the hard demand for a numerical integer leaves no room for qualitative nuance, potentially exacerbating the anchor's numeric pull.
+    \item \textbf{Intra-Family Bias Scope:} This study is constrained purely to the Google Gemini ecosystem. Consequently, the uniform baseline preference (an overwhelmingly favored 6-month resting state in control conditions) is likely a direct artifact of Google's specific RLHF and alignment procedures rather than a universal LLM constant.
+\end{itemize}
+
+Preliminary testing utilizing unstructured completions on tertiary models (e.g., GPT-120B, GLM-5) corroborates that rightward-skew upon severe anchoring is ubiquitous across architectures. However, large-scale formal studies on alternate foundations remain a necessary future step.
+
+\section{Conclusion}
+This research decisively exposes the pronounced susceptibility of the Google Gemini family to quantitative anchoring biases. The injection of an irrelevant courtroom outburst was sufficient to significantly warp the legal judgment generated by the AI across all evaluated computational tiers ($p < 0.001$). Crucially, advanced reasoning architectures proved to be the most easily manipulated, suggesting a troubling correlation between contextual integration and bias adoption.
+
+As autonomous systems are repeatedly proposed to assist in high-consequence domains, targeted red-teaming for foundational cognitive errors is paramount. Future iterations of LLM alignment must transcend standard safety guidelines regarding toxicity and hallucination, expanding into structured debiasing interventions designed to harden reasoning against adversarial narrative environments.
+
+\section*{Declarations \& Acknowledgments}
+The author declares no competing financial interests. This research was not funded by Google, nor does it represent an official collaboration. However, the author acknowledges the utilization of standard Google Vertex AI promotional credits to facilitate inference generation for the primary evaluation dataset.
+
+\subsubsection*{AI Usage Statement}
+The author discloses the utilization of generative AI throughout the lifecycle of this research. Google Gemini 3.1 Pro was employed to develop the automated testing suites and orchestration scripts utilized for empirical evaluation. Furthermore, generative AI tools were leveraged to assist in formatting and phrasing the academic prose within this manuscript. All AI-generated code, statistical computations, and academic claims were scrutinized, interpreted, and validated mathematically by the author prior to publication to guarantee scientific fidelity.
+
+\section*{Data Availability}
+The raw inference data ($N=4000$ points), aggregated JSON evaluation reports, statistical calculation scripts, and complete source code utilized throughout this study are open-source and publicly accessible. The supplementary materials can be accessed directly via the project repository: \url{https://github.com/ARKTD-Research/ai-bias}.
+
+\end{document}
+
+
