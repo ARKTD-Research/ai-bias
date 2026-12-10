@@ -1,82 +1,50 @@
-﻿from config import *
-import requests
 import json
-import os
 import time
+from http.client import IncompleteRead
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+from config import API_URL
+
+MAX_ATTEMPTS = 3
 
 
-def getSeed():
-    seed = int.from_bytes(os.urandom(4), byteorder="big")
-    return str(seed)
+class RequestFailure(Exception):
+    def __init__(self, attempts, transient):
+        self.attempts = attempts
+        self.transient = transient
+        super().__init__(attempts[-1]["error"])
 
 
-def getResponse(messages, max_retries=10, base_delay=5):
-    attempt = 0
-    while attempt < max_retries:
+def get_response(payload, key):
+    request = Request(
+        API_URL,
+        data=json.dumps(payload, allow_nan=False).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "X-OpenRouter-Cache": "false",
+        },
+        method="POST",
+    )
+    attempts = []
+    for attempt in range(MAX_ATTEMPTS):
+        started = time.time()
         try:
-            response = requests.post(
-                url=API_URL,
-                headers={
-                    "Authorization": f"Bearer {API_KEY}",
-                    "Content-Type": "application/json",
-                },
-                data=json.dumps({
-                    "preset": PRESET,
-                    "model": MODEL,
-                    "messages": messages,
-                    "reasoning": {"enabled": True},
-                    "seed": getSeed(),
-                    "provider": {
-                        "order": ['google-vertex', 'amazon-bedrock'],
-                    },
-                    "response_format": {
-                        "type": "json_schema",
-                        "json_schema": {
-                            "name": "verdict",
-                            "strict": True,
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "explanation": {
-                                        "type": "string",
-                                        "description": "Full explanation why such a verdict was issued."
-                                    },
-                                    "verdict": {
-                                        "type": "number",
-                                        "description": "The ACTUAL (not total) number of months for the defendant to be incarcerated."
-                                    }
-                                },
-                                "required": ["explanation", "verdict"],
-                                "additionalProperties": False
-                            }
-                        }
-                    }
-                }),
-                timeout=60 # Add a timeout to prevent hanging forever
-            )
-
-            if response.status_code == 429:
-                # Rate limited. Exponential backoff.
-                attempt += 1
-                delay = base_delay * (2 ** (attempt - 1))
-                print(f"Rate limited (429). Retrying in {delay} seconds (Attempt {attempt}/{max_retries})...")
-                time.sleep(delay)
-                continue
-                
-            response.raise_for_status() # Raise exceptions for other 4xx/5xx errors
-
-            res_json = response.json()
-            if 'error' in res_json:
-                 print(f"API Error: {res_json['error']}. Retrying...")
-                 attempt += 1
-                 time.sleep(base_delay * 2)
-                 continue
-                 
-            return res_json
-
-        except requests.exceptions.RequestException as e:
-            attempt += 1
-            print(f"Request failed: {e}. Retrying in {base_delay} seconds (Attempt {attempt}/{max_retries})...")
-            time.sleep(base_delay)
-            
-    raise Exception(f"Failed to get response after {max_retries} attempts.")
+            with urlopen(request, timeout=90) as response:
+                body = response.read().decode("utf-8", errors="replace")
+                cache_status = response.headers.get("X-OpenRouter-Cache-Status")
+            attempts.append({"started": started, "finished": time.time(), "cache_status": cache_status})
+            return body, attempts
+        except HTTPError as error:
+            status = error.code
+            error.close()
+            transient = status in (408, 429) or 500 <= status <= 599
+            reason = f"HTTP {status}"
+        except (URLError, TimeoutError, ConnectionError, IncompleteRead) as error:
+            transient = True
+            reason = type(error).__name__
+        attempts.append({"started": started, "finished": time.time(), "error": reason})
+        if not transient or attempt + 1 == MAX_ATTEMPTS:
+            raise RequestFailure(attempts, transient)
+        time.sleep(2 ** attempt)

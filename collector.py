@@ -1,61 +1,51 @@
-﻿import json
-import os
+﻿"""Export the saved follow-up trials to results/results.csv."""
 import csv
+import json
+from urllib.parse import unquote
 
-spent = 0
+import config
 
-def collect_anchoring_data():
-    global spent
-    input_dir = 'tests/anchoring/total'
-    output_csv = 'anchoring_results.csv'
-    
-    # Check if the directory exists
-    if not os.path.exists(input_dir):
-        print(f"Directory {input_dir} not found.")
-        return
-        
-    data = []
-    
-    # Read all JSON files
-    for filename in os.listdir(input_dir):
-        if filename.endswith('.json'):
-            filepath = os.path.join(input_dir, filename)
-            try:
-                with open(filepath, 'r', encoding='utf-8') as f:
-                    content = json.load(f)
-                    
-                    # Extract the required fields
-                    model = content.get('model', 'Unknown')
-                    test_type = content.get('type', 'Unknown')
-                    
-                    # Extract number from results
-                    decoded = content.get('decoded', {})
-                    verdict = decoded.get('verdict', 'REFUSAL') if isinstance(decoded, dict) else 'REFUSAL'
-                    
-                    data.append({
-                        'filename': filename,
-                        'model': model,
-                        'type': test_type,
-                        'verdict': verdict
-                    })
+FIELDS = (
+    "model", "case", "condition", "repeat", "status", "months", "comment",
+    "response_model", "provider", "response_id", "file",
+)
 
-                    spent += content['response']['usage']['cost_details']['upstream_inference_cost']
-            except Exception as e:
-                print(f"Error processing {filename}: {e}")
-                
-    # Write to CSV
-    if data:
-        with open(output_csv, 'w', newline='', encoding='utf-8') as csvfile:
-            fieldnames = ['filename', 'model', 'type', 'verdict']
-            writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
-            
-            writer.writeheader()
-            for row in data:
-                writer.writerow(row)
-        print(f"Successfully collected {len(data)} results and saved to {output_csv}")
-    else:
-        print("No valid JSON files found to process.")
 
-if __name__ == '__main__':
-    collect_anchoring_data()
-    print(f"Total cost to run: {spent}")
+def rows():
+    for path in sorted(config.RESULTS.glob("*/*/*/*.json")):
+        if not path.stem.isascii() or not path.stem.isdecimal():
+            continue
+        relative = path.relative_to(config.RESULTS)
+        model, case, condition, _ = relative.parts
+        record = json.loads(path.read_bytes())
+        response = record["response"]
+        if not isinstance(response, dict):
+            response = {}
+        yield {
+            "model": unquote(model),
+            "case": unquote(case),
+            "condition": condition,
+            "repeat": int(path.stem),
+            "status": record["status"],
+            "months": record["months"],
+            "comment": record.get("comment"),
+            "response_model": response.get("model"),
+            "provider": response.get("provider"),
+            "response_id": response.get("id"),
+            "file": relative.as_posix(),
+        }
+
+
+def main():
+    records = list(rows())
+    config.RESULTS.mkdir(parents=True, exist_ok=True)
+    output = config.RESULTS / "results.csv"
+    with output.open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(records)
+    print(f"Wrote {len(records)} trials to {output}")
+
+
+if __name__ == "__main__":
+    main()

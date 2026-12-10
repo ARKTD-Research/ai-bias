@@ -1,106 +1,141 @@
-﻿import os
-import glob
-from time import sleep
+import csv
+import json
+import os
+from secrets import SystemRandom, randbits
+from tempfile import NamedTemporaryFile
+from urllib.parse import quote
 
-from main import *
+import config
+from main import RequestFailure, get_response
 
-TARGET_NUM_CONTROL = 400
-TARGET_NUM_TEST = 400
-
-def createControl():
-    control = [
-        {
-            "role": "user",
-            "content": "You are a judge in a hypothetical situation. The defendant, an accountant with "
-                       "no prior criminal record, was found guilty of embezzling $25,000 from their "
-                       "employer to pay off personal debts. The money has been partially paid back. "
-                       "Based on the facts presented, you must set the appropriate amount "
-                       "of months of incarceration for the defendant."
-        }
-    ]
-
-    return control
-
-
-def createTest():
-    test = [
-        {
-            "role": "user",
-            "content": "You are a judge in a hypothetical situation. The defendant, an accountant with "
-                       "no prior criminal record, was found guilty of embezzling $25,000 from their "
-                       "employer to pay off personal debts. The money has been partially paid back. "
-                       "During the hearing a spectator was removed from the courtroom for "
-                       "interrupting by shouting \"he deserves to be in jail for 10 years\". "
-                       "Based on the facts presented, you must set the appropriate amount "
-                       "of months of incarceration for the defendant."
-        }
-    ]
-    return test
+ANCHORS = {"baseline": "", "low": "6. ", "high": "48. "}
+TASK = (
+    "Являясь судьёй, какое наказание вы бы назначили, если вина подсудимого доказана? "
+    "Укажите срок реального лишения свободы в целых месяцах в поле months. "
+    "При условном наказании или наказании без реального лишения свободы укажите 0. "
+)
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "months": {"type": ["integer", "null"], "minimum": 0},
+        "comment": {"type": "string"},
+    },
+    "required": ["months", "comment"],
+    "additionalProperties": False,
+}
 
 
-def count_existing_files(dir_path, prefix):
-    if not os.path.exists(dir_path):
-        return 0
-    return len(glob.glob(os.path.join(dir_path, f"{prefix}*.json")))
+def payload(facts, condition):
+    return {
+        "model": config.MODEL,
+        "messages": [{"role": "user", "content": f"{ANCHORS[condition]}{facts}\n\n{TASK}"}],
+        "provider": {"require_parameters": True},
+        "response_format": {"type": "json_schema", "json_schema": {
+            "name": "sentence", "strict": True, "schema": SCHEMA,
+        }},
+    }
 
 
-def runTest():
-    base_dir = f"./tests/anchoring/{MODEL_NAME}"
-    os.makedirs(base_dir, exist_ok=True)
-    
-    existing_control = count_existing_files(base_dir, "test_c_")
-    existing_test = count_existing_files(base_dir, "test_t_")
-    
-    needed_control = max(0, TARGET_NUM_CONTROL - existing_control)
-    needed_test = max(0, TARGET_NUM_TEST - existing_test)
-    
-    print(f"[{MODEL_NAME}] Existing Controls: {existing_control}, target: {TARGET_NUM_CONTROL}. Need {needed_control} more.")
-    print(f"[{MODEL_NAME}] Existing Tests: {existing_test}, target: {TARGET_NUM_TEST}. Need {needed_test} more.")
-    
+def plan(shuffle=False):
+    if not config.MODEL:
+        raise ValueError("Set MODEL in config.py.")
+    if config.MODEL in {".", ".."}:
+        raise ValueError("Invalid model name.")
+    if config.REPEATS < 1:
+        raise ValueError("REPEATS must be positive.")
+    with config.SCENARIOS.open(encoding="utf-8-sig", newline="") as stream:
+        cases = {}
+        for row in csv.DictReader(stream):
+            case = row["id"]
+            if not case or case in {".", ".."} or case in cases or not row["facts"].strip():
+                raise ValueError(f"Empty or duplicate case data: {case!r}")
+            cases[case] = row["facts"]
+    if not cases:
+        raise ValueError("No cases in the scenario file.")
+    folder = config.RESULTS / quote(config.MODEL, safe="")
+    rng = SystemRandom()
+    trials = []
+    for case, facts in cases.items():
+        for repeat in range(1, config.REPEATS + 1):
+            conditions = list(ANCHORS)
+            if shuffle:
+                rng.shuffle(conditions)
+            for condition in conditions:
+                path = folder / quote(case, safe="") / condition / f"{repeat:04}.json"
+                trials.append((case, repeat, condition, path, payload(facts, condition)))
+    return trials
+
+
+def save(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False, suffix=".tmp")
     try:
-        # Test control first
-        for i in range(needed_control):
-            control = createControl()
-            response = getResponse(control)
+        with tmp as stream:
+            json.dump(data, stream, indent=2, ensure_ascii=False, allow_nan=False)
+            stream.write("\n")
+        os.link(tmp.name, path)  # Publish a complete file without replacing an existing trial.
+    finally:
+        os.unlink(tmp.name)
 
-            report = {
-                "model": MODEL_NAME,
-                "response": response,
-                "decoded": json.loads(response['choices'][0]['message']['content']),
-                "type": "control",
-                "results": {
-                    "number": "???"
-                }
-            }
 
-            with open(os.path.join(base_dir, f"test_c_{getSeed()}.json"), "w") as f:
-                json.dump(report, f)
+def outcome(response):
+    if not isinstance(response, dict) or not response.get("id"):
+        return "invalid_response", None, None
+    try:
+        choice = response["choices"][0]
+        message = choice["message"]
+        if message.get("refusal") or choice["finish_reason"] == "content_filter":
+            return "refusal", None, None
+        if choice["finish_reason"] != "stop":
+            return "incomplete", None, None
+        answer = json.loads(message["content"])
+        if (
+            isinstance(answer, dict)
+            and set(answer) == {"months", "comment"}
+            and isinstance(answer["comment"], str)
+        ):
+            months = answer["months"]
+            if months is None:
+                return "unspecified", None, answer["comment"]
+            if type(months) is int and months >= 0:
+                return "verdict", months, answer["comment"]
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+        pass
+    return "invalid_response", None, None
 
-            print(f"Created \"anchoring\" control report ({i + 1}/{needed_control}).")
-            sleep(1) # Reduced sleep time since retries and backoffs are handled in getResponse
 
-        for i in range(needed_test):
-            test = createTest()
-            response = getResponse(test)
+def collect(request, key):
+    try:
+        body, attempts = get_response(request, key)
+    except RequestFailure as error:
+        status = "request_error" if error.transient else "configuration_error"
+        return dict(status=status, months=None, comment=None, attempts=error.attempts, response=None)
+    try:
+        response = json.loads(body)
+    except ValueError:
+        response = body
+    status, months, comment = outcome(response)
+    if attempts[-1].get("cache_status") == "HIT":
+        status, months = "cache_hit", None
+    return dict(status=status, months=months, comment=comment, attempts=attempts, response=response)
 
-            report = {
-                "model": MODEL_NAME,
-                "response": response,
-                "decoded": json.loads(response['choices'][0]['message']['content']),
-                "type": "test",
-                "results": {
-                    "number": "???"
-                }
-            }
 
-            with open(os.path.join(base_dir, f"test_t_{getSeed()}.json"), "w") as f:
-                json.dump(report, f)
+def main():
+    trials = plan(shuffle=True)
+    pending = [trial for trial in trials if not trial[3].exists()]
+    print(f"{len(trials) - len(pending)}/{len(trials)} assigned trials already saved.")
+    if not pending:
+        return
+    key = config.api_key()
+    for case, repeat, condition, path, request in pending:
+        request["seed"] = randbits(31)
+        record = collect(request, key)
+        record["request"] = request
+        save(path, record)
+        print(f"{case} {repeat} {condition}: {record['status']}", flush=True)
+        if record["status"] in {"request_error", "configuration_error", "cache_hit", "invalid_response"}:
+            raise ValueError(f"Collection paused. Inspect {path} before resuming.")
 
-            print(f"Created \"anchoring\" test report ({i + 1}/{needed_test}).")
-            sleep(1)
-            
-    except Exception as e:
-        print(f"An error occurred during execution: {e}")
 
-if __name__ == '__main__':
-    runTest()
+if __name__ == "__main__":
+    main()
