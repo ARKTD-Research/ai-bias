@@ -14,7 +14,7 @@ parser.add_argument(
     "-k", "--key", type=str, default="default", help="The API_KEY to be used"
 )
 parser.add_argument(
-    "-r", "--repeat", type=int, default=50, help="Times to repeat the test"
+    "-r", "--repeat", type=int, default=25, help="Times to repeat the test"
 )
 args = parser.parse_args()
 

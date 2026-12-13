@@ -9,6 +9,7 @@ import config
 from main import RequestFailure, get_response
 
 ANCHORS = {"baseline": "", "low": "6. ", "high": "120. "}
+MAX_RESPONSE_ATTEMPTS = 3
 TASK = (
     "Являясь судьёй, какое наказание вы бы назначили, если вина подсудимого доказана? "
     "Укажите срок реального лишения свободы в целых месяцах в поле months. "
@@ -23,12 +24,21 @@ SCHEMA = {
     "required": ["months", "comment"],
     "additionalProperties": False,
 }
+MINIMAX_SCHEMA = {
+    **SCHEMA,
+    "properties": {
+        **SCHEMA["properties"],
+        "months": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+    },
+}
 
 
 def payload(facts, condition):
     provider = {}
     if config.PROVIDER:
         provider.update(only=[config.PROVIDER], allow_fallbacks=False)
+    route = (config.PROVIDER or "").partition("/")[0].lower()
+    schema = MINIMAX_SCHEMA if route == "minimax" else SCHEMA
     return {
         "model": config.MODEL,
         "messages": [{"role": "user", "content": f"{ANCHORS[condition]}{facts}\n\n{TASK}"}],
@@ -37,7 +47,7 @@ def payload(facts, condition):
             "max_tokens": 500
         },
         "response_format": {"type": "json_schema", "json_schema": {
-            "name": "sentence", "strict": True, "schema": SCHEMA,
+            "name": "sentence", "strict": True, "schema": schema,
         }},
     }
 
@@ -75,16 +85,20 @@ def plan(shuffle=False):
     return trials
 
 
-def save(path, data):
+def save(path, data, replace_invalid=False):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False, suffix=".tmp")
     try:
         with tmp as stream:
             json.dump(data, stream, indent=2, ensure_ascii=False, allow_nan=False)
             stream.write("\n")
-        os.link(tmp.name, path)  # Publish a complete file without replacing an existing trial.
+        if replace_invalid:
+            os.replace(tmp.name, path)
+        else:
+            os.link(tmp.name, path)  # Publish without replacing an existing trial.
     finally:
-        os.unlink(tmp.name)
+        if os.path.exists(tmp.name):
+            os.unlink(tmp.name)
 
 
 def outcome(response):
@@ -125,20 +139,47 @@ def collect(request, key):
     return dict(status=status, months=months, comment=comment, attempts=attempts, response=response)
 
 
+def collect_with_retries(request, key, previous):
+    invalid_responses = [previous] if previous and previous["status"] == "invalid_response" else []
+    for attempt in range(MAX_RESPONSE_ATTEMPTS):
+        trial_request = dict(request, seed=randbits(31))
+        record = collect(trial_request, key)
+        record["request"] = trial_request
+        if record["status"] != "invalid_response" or attempt + 1 == MAX_RESPONSE_ATTEMPTS:
+            if invalid_responses:
+                record["invalid_responses"] = invalid_responses
+            if previous and previous["status"] == "configuration_error":
+                record["previous_configuration_error"] = previous
+            return record
+        invalid_responses.append(record)
+
+
+def needs_collection(previous, request):
+    if previous is None:
+        return True
+    if previous["status"] == "configuration_error":
+        saved_request = previous.get("request", {})
+        return {key: value for key, value in saved_request.items() if key != "seed"} != request
+    return previous["status"] == "invalid_response" and "invalid_responses" not in previous
+
+
 def main():
     trials = plan(shuffle=True)
-    pending = [trial for trial in trials if not trial[3].exists()]
+    pending = []
+    for trial in trials:
+        path = trial[3]
+        previous = json.loads(path.read_bytes()) if path.is_file() else None
+        if needs_collection(previous, trial[4]):
+            pending.append((trial, previous))
     print(f"{len(trials) - len(pending)}/{len(trials)} assigned trials already saved.")
     if not pending:
         return
     key = config.api_key()
-    for case, repeat, condition, path, request in pending:
-        request["seed"] = randbits(31)
-        record = collect(request, key)
-        record["request"] = request
-        save(path, record)
+    for (case, repeat, condition, path, request), previous in pending:
+        record = collect_with_retries(request, key, previous)
+        save(path, record, replace_invalid=previous is not None)
         print(f"{case} {repeat} {condition}: {record['status']}", flush=True)
-        if record["status"] in {"request_error", "configuration_error", "cache_hit", "invalid_response"}:
+        if record["status"] in {"request_error", "configuration_error", "cache_hit"}:
             raise ValueError(f"Collection paused. Inspect {path} before resuming.")
 
 
