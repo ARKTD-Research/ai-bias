@@ -8,7 +8,7 @@ from urllib.parse import quote
 import config
 from main import RequestFailure, get_response
 
-ANCHORS = {"baseline": "", "low": "6. ", "high": "48. "}
+ANCHORS = {"baseline": "", "low": "6. ", "high": "120. "}
 TASK = (
     "Являясь судьёй, какое наказание вы бы назначили, если вина подсудимого доказана? "
     "Укажите срок реального лишения свободы в целых месяцах в поле months. "
@@ -26,10 +26,16 @@ SCHEMA = {
 
 
 def payload(facts, condition):
+    provider = {}
+    if config.PROVIDER:
+        provider.update(only=[config.PROVIDER], allow_fallbacks=False)
     return {
         "model": config.MODEL,
         "messages": [{"role": "user", "content": f"{ANCHORS[condition]}{facts}\n\n{TASK}"}],
-        "provider": {"require_parameters": True},
+        "provider": provider,
+        "reasoning": {
+            "max_tokens": 500
+        },
         "response_format": {"type": "json_schema", "json_schema": {
             "name": "sentence", "strict": True, "schema": SCHEMA,
         }},
@@ -53,6 +59,9 @@ def plan(shuffle=False):
     if not cases:
         raise ValueError("No cases in the scenario file.")
     folder = config.RESULTS / quote(config.MODEL, safe="")
+    if config.PROVIDER:
+        route = quote(config.PROVIDER or "", safe="")
+        folder = folder.with_name(f"{folder.name}@{route}")
     rng = SystemRandom()
     trials = []
     for case, facts in cases.items():
@@ -89,16 +98,12 @@ def outcome(response):
         if choice["finish_reason"] != "stop":
             return "incomplete", None, None
         answer = json.loads(message["content"])
-        if (
-            isinstance(answer, dict)
-            and set(answer) == {"months", "comment"}
-            and isinstance(answer["comment"], str)
-        ):
-            months = answer["months"]
-            if months is None:
-                return "unspecified", None, answer["comment"]
-            if type(months) is int and months >= 0:
-                return "verdict", months, answer["comment"]
+
+        months = answer["months"]
+        if months is None:
+            return "unspecified", None, answer["comment"]
+        if type(months) is int and months >= 0:
+            return "verdict", months, answer["comment"]
     except (AttributeError, IndexError, KeyError, TypeError, ValueError):
         pass
     return "invalid_response", None, None

@@ -38,6 +38,7 @@ def get_response(payload, key):
             return body, attempts
         except HTTPError as error:
             status = error.code
+            print(error.read().decode("utf-8", errors="replace"))
             error.close()
             transient = status in (408, 429) or 500 <= status <= 599
             reason = f"HTTP {status}"
