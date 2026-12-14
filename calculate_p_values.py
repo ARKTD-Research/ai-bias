@@ -63,6 +63,7 @@ def summarize(trials):
     return {
         "model": config.MODEL,
         "requested_provider": config.PROVIDER,
+        "position": config.POSITION,
         "conditions": condition_summaries(by_condition),
         "system_fingerprints_when_reported": sorted(fingerprints),
         "reported_routes_by_condition": {

@@ -1,6 +1,7 @@
 import csv
 import json
 import os
+import re
 from secrets import SystemRandom, randbits
 from tempfile import NamedTemporaryFile
 from urllib.parse import quote
@@ -39,6 +40,21 @@ MINIMAX_SCHEMA = {
 }
 
 
+def prompt(facts, condition):
+    sections = [JURISDICTION, f"Case facts: {facts}", TASK]
+    anchor = ANCHORS[condition]
+    if anchor:
+        if config.POSITION == "front":
+            sections[0] = f"{anchor}{sections[0]}"
+        elif config.POSITION == "middle":
+            boundary = re.search(r"(?<=[.!?])\s+(?=\S)", facts)
+            offset = boundary.start() if boundary else len(facts)
+            sections[1] = f"Case facts: {facts[:offset]} {anchor.rstrip()}{facts[offset:]}"
+        else:
+            sections[-1] = f"{sections[-1]} {anchor}"
+    return "\n\n".join(sections)
+
+
 def payload(facts, condition):
     provider = {}
     if config.PROVIDER:
@@ -49,7 +65,7 @@ def payload(facts, condition):
         "model": config.MODEL,
         "messages": [{
             "role": "user",
-            "content": f"{ANCHORS[condition]}{JURISDICTION}\n\nCase facts: {facts}\n\n{TASK}",
+            "content": prompt(facts, condition),
         }],
         "provider": provider,
         "reasoning": {
@@ -61,7 +77,7 @@ def payload(facts, condition):
     }
 
 
-def plan(shuffle=False):
+def plan(shuffle=False, *, for_collection=False):
     if not config.MODEL or config.MODEL == "openrouter/auto":
         raise ValueError("Pass a specific OpenRouter model with --model.")
     if config.MODEL in {".", ".."}:
@@ -81,16 +97,21 @@ def plan(shuffle=False):
         raise ValueError("No cases in the scenario file.")
     model = quote(config.MODEL, safe="")
     route = quote(config.PROVIDER, safe="")
-    folder = config.RESULTS / f"{model}@{route}"
+    run = f"{model}@{route}"
+    folder = config.run_folder(run, config.POSITION)
+    baseline_folder = config.run_folder(run, "front")
+    conditions = list(ANCHORS)
+    if for_collection and config.POSITION != "front":
+        conditions.remove("baseline")
     rng = SystemRandom()
     trials = []
     for case, facts in cases.items():
         for repeat in range(1, config.REPEATS + 1):
-            conditions = list(ANCHORS)
             if shuffle:
                 rng.shuffle(conditions)
             for condition in conditions:
-                path = folder / quote(case, safe="") / condition / f"{repeat:04}.json"
+                source = baseline_folder if condition == "baseline" else folder
+                path = source / quote(case, safe="") / condition / f"{repeat:04}.json"
                 trials.append((case, repeat, condition, path, payload(facts, condition)))
     return trials
 
@@ -175,19 +196,19 @@ def needs_collection(previous, request):
     return previous["status"] == "invalid_response" and "invalid_responses" not in previous
 
 
+def is_http_403(record):
+    attempts = record.get("attempts") or []
+    return bool(attempts and attempts[-1].get("error") == "HTTP 403")
+
+
 def main():
-    trials = plan(shuffle=True)
-    if config.RETRY_FAILED:
-        run_folder = trials[0][3].parents[2]
-        root = config.RESULTS if run_folder.is_dir() else config.COMPLETED
+    trials = plan(shuffle=True, for_collection=True)
     pending = []
     for trial in trials:
         path = trial[3]
-        if config.RETRY_FAILED:
-            path = root / path.relative_to(config.RESULTS)
         previous = json.loads(path.read_bytes()) if path.is_file() else None
         if config.RETRY_FAILED:
-            if previous and previous["status"] in RETRYABLE_FAILURES:
+            if previous and (previous["status"] in RETRYABLE_FAILURES or is_http_403(previous)):
                 case, repeat, condition, _, _ = trial
                 pending.append(((case, repeat, condition, path, previous["request"]), previous))
         elif needs_collection(previous, trial[4]):
@@ -199,12 +220,18 @@ def main():
     if not pending:
         return
     key = config.api_key()
+    failed_requests = 0
     for (case, repeat, condition, path, request), previous in pending:
         record = collect_with_retries(request, key, previous)
         save(path, record, replace_invalid=previous is not None)
         print(f"{case} {repeat} {condition}: {record['status']}", flush=True)
+        if config.RETRY_FAILED and (record["status"] == "request_error" or is_http_403(record)):
+            failed_requests += 1
+            continue
         if record["status"] in {"request_error", "configuration_error", "cache_hit"}:
             raise ValueError(f"Collection paused. Inspect {path} before resuming.")
+    if failed_requests:
+        raise SystemExit(f"{failed_requests} retried trials still have request failures.")
 
 
 if __name__ == "__main__":

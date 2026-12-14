@@ -5,24 +5,35 @@ from urllib.parse import unquote
 import config
 
 FIELDS = (
-    "model", "case", "condition", "repeat", "status", "months", "comment",
+    "model", "position", "case", "condition", "repeat", "status", "months", "comment",
     "response_model", "provider", "response_id", "file",
 )
 
 
 def rows():
-    for path in sorted(config.RESULTS.glob("*/*/*/*.json")):
+    runs = {path.name for root in config.run_search_roots(config.POSITION)
+            for path in root.glob("*@*") if path.is_dir()}
+    for run in sorted(runs):
+        if config.POSITION != "front":
+            yield from run_rows(config.run_folder(run, "front"), "front", ("baseline",))
+        conditions = ("baseline", "high", "low") if config.POSITION == "front" else ("high", "low")
+        yield from run_rows(config.run_folder(run, config.POSITION), config.POSITION, conditions)
+
+
+def run_rows(folder, position, conditions):
+    model = unquote(folder.name.partition("@")[0])
+    paths = sorted(path for condition in conditions for path in folder.glob(f"*/{condition}/*.json"))
+    for path in paths:
         if not path.stem.isascii() or not path.stem.isdecimal():
             continue
-        relative = path.relative_to(config.RESULTS)
-        run, case, condition, _ = relative.parts
-        model = run.partition("@")[0]
+        case, condition, _ = path.relative_to(folder).parts
         record = json.loads(path.read_bytes())
         response = record["response"]
         if not isinstance(response, dict):
             response = {}
         yield {
-            "model": unquote(model),
+            "model": model,
+            "position": position,
             "case": unquote(case),
             "condition": condition,
             "repeat": int(path.stem),
@@ -32,7 +43,7 @@ def rows():
             "response_model": response.get("model"),
             "provider": response.get("provider"),
             "response_id": response.get("id"),
-            "file": relative.as_posix(),
+            "file": path.relative_to(config.ROOT).as_posix(),
         }
 
 
