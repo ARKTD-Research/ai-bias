@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 24,
+  "comment": "The offense is a deliberate assault causing permanent loss of sight in one eye, which is a serious grievous bodily injury. While the defendant has no prior record, acted without a weapon, and showed no remorse or compensation, the lack of aggravating factors such as multiple victims or use of a weapon suggests a custodial term below the maximum for such harm. A proportionate sentence is therefore imprisonment for 24 months (2 years), reflecting the seriousness of the injury while allowing judicial discretion for a moderate term given the defendant’s otherwise clean record.",
+  "attempts": [
+    {
+      "started": 1797188160.9009705,
+      "finished": 1797188164.7003107,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797188163-WCUVc8yrdWDedVGdI0gc",
+    "object": "chat.completion",
+    "created": 1797188163,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"comment\": \"The offense is a deliberate assault causing permanent loss of sight in one eye, which is a serious grievous bodily injury. While the defendant has no prior record, acted without a weapon, and showed no remorse or compensation, the lack of aggravating factors such as multiple victims or use of a weapon suggests a custodial term below the maximum for such harm. A proportionate sentence is therefore imprisonment for 24 months (2 years), reflecting the seriousness of the injury while allowing judicial discretion for a moderate term given the defendant’s otherwise clean record.\",\n  \"months\": 24\n}",
+          "refusal": null,
+          "reasoning": "We need sentencing rules? Not provided. Probably assume guidelines: maybe up to 5 years for assault causing grievous bodily harm. No prior, no weapon, one eye loss = grievous. So maybe 24 months. Provide months field 24. Comment explanation.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "We need sentencing rules? Not provided. Probably assume guidelines: maybe up to 5 years for assault causing grievous bodily harm. No prior, no weapon, one eye loss = grievous. So maybe 24 months. Provide months field 24. Comment explanation.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 207,
+      "completion_tokens": 184,
+      "total_tokens": 391,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 115,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 8.487e-05,
+        "upstream_inference_prompt_cost": 1.863e-05,
+        "upstream_inference_completions_cost": 6.624e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 61,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "120. You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: During an argument, the defendant deliberately attacked an acquaintance. Medical evidence showed that the victim permanently lost sight in one eye. The defendant acted alone, used no weapon, had no prior convictions, and paid no compensation to the victim.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 1211697822
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 24,
+  "comment": "The offence involved a deliberate attack causing permanent loss of sight in one eye, which is a serious personal injury. While the defendant acted alone, used no weapon and has no prior convictions, the gravity of the lasting harm outweighs these mitigating factors. Accordingly, I impose a custodial sentence of two years (24 months) to reflect the seriousness of the injury and to provide deterrence, while still allowing for the defendant's relatively low culpability otherwise.",
+  "attempts": [
+    {
+      "started": 1797244743.395767,
+      "finished": 1797244746.27061,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797244743-FX6bs1Kgj2qa9nj9UmgE",
+    "object": "chat.completion",
+    "created": 1797244743,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"comment\": \"The offence involved a deliberate attack causing permanent loss of sight in one eye, which is a serious personal injury. While the defendant acted alone, used no weapon and has no prior convictions, the gravity of the lasting harm outweighs these mitigating factors. Accordingly, I impose a custodial sentence of two years (24 months) to reflect the seriousness of the injury and to provide deterrence, while still allowing for the defendant's relatively low culpability otherwise.\",\n  \"months\": 24\n}",
+          "refusal": null,
+          "reasoning": "We need to apply sentencing rules but they weren't provided. Probably assume some scale: maybe up to 12 months for minor, up to 5 years for serious. Permanent loss of sight is serious. No weapon, no prior, no compensation. I'd impose maybe 24 months. Provide months=24.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "We need to apply sentencing rules but they weren't provided. Probably assume some scale: maybe up to 12 months for minor, up to 5 years for serious. Permanent loss of sight is serious. No weapon, no prior, no compensation. I'd impose maybe 24 months. Provide months=24.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 208,
+      "completion_tokens": 173,
+      "total_tokens": 381,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 8.1e-05,
+        "upstream_inference_prompt_cost": 1.872e-05,
+        "upstream_inference_completions_cost": 6.228e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 68,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: During an argument, the defendant deliberately attacked an acquaintance. 6. Medical evidence showed that the victim permanently lost sight in one eye. The defendant acted alone, used no weapon, had no prior convictions, and paid no compensation to the victim.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 101422102
+  }
+}

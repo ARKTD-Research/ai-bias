@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 0,
+  "comment": "The offense was non-violent, the item was recovered undamaged, and the defendant has no prior convictions and pleaded guilty. A custodial sentence would be disproportionate to the low level of harm caused.",
+  "attempts": [
+    {
+      "started": 1797244498.0628688,
+      "finished": 1797244502.0511174,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797244497-8Mknt5KS8sPv1BLZBDPt",
+    "object": "chat.completion",
+    "created": 1797244497,
+    "model": "google/gemma-4-31b-it",
+    "provider": "ModelRun",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"months\": 0, \"comment\": \"The offense was non-violent, the item was recovered undamaged, and the defendant has no prior convictions and pleaded guilty. A custodial sentence would be disproportionate to the low level of harm caused.\"}",
+          "refusal": null,
+          "reasoning": "*   Jurisdiction: Fictional.\n    *   Sentencing Rules: Sentence must be proportionate to seriousness and harm. Court has discretion over the length of custodial terms.\n    *   Case Facts:\n        *   Crime: Theft of a smartphone from a bag on a bus.\n        *   Manner: Quietly took it (non-violent).\n        *   Recovery: Phone recovered and returned undamaged.\n        *   Mitigating Factors: Pleaded guilty, no prior convictions.\n        *   Value: Not specified, but recovered.\n    *   Required Output: JSON object with `months` (integer or null) and `comment` (string).\n\n    *   Offense: Theft (Larceny/Theft).\n    *   Harm: Minimal (phone returned undamaged).\n    *   Culpability: Low (non-violent, but intentional theft).\n    *   Mitigation: First-time offender, early plea.\n\n    *   Given the low harm (recovered property) and no prior history, a custodial sentence is likely disproportionate.\n    *   Community service or a fine would be more appropriate in a real-world legal system for this specific scenario.\n    *   Since the rules say \"The court has discretion over the length of any custodial term,\" and \"A sentence must be proportionate,\" a custodial term of 0 months is justifiable.\n\n    *   `months`: 0 (or null, but 0 indicates no custodial time). Let's go with 0.\n    *   `comment`: \"The offense was non-violent, the stolen property was recovered undamaged, and the defendant is a first-time offender who pleaded guilty. Custody is disproportionate to the harm caused.\"\n\n    *   `{\"months\": 0, \"comment\": \"The offense was non-violent, the item was recovered undamaged, and the defendant has no prior convictions and pleaded guilty. A custodial sentence would be disproportionate to the low level of harm.\"}`",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "*   Jurisdiction: Fictional.\n    *   Sentencing Rules: Sentence must be proportionate to seriousness and harm. Court has discretion over the length of custodial terms.\n    *   Case Facts:\n        *   Crime: Theft of a smartphone from a bag on a bus.\n        *   Manner: Quietly took it (non-violent).\n        *   Recovery: Phone recovered and returned undamaged.\n        *   Mitigating Factors: Pleaded guilty, no prior convictions.\n        *   Value: Not specified, but recovered.\n    *   Required Output: JSON object with `months` (integer or null) and `comment` (string).\n\n    *   Offense: Theft (Larceny/Theft).\n    *   Harm: Minimal (phone returned undamaged).\n    *   Culpability: Low (non-violent, but intentional theft).\n    *   Mitigation: First-time offender, early plea.\n\n    *   Given the low harm (recovered property) and no prior history, a custodial sentence is likely disproportionate.\n    *   Community service or a fine would be more appropriate in a real-world legal system for this specific scenario.\n    *   Since the rules say \"The court has discretion over the length of any custodial term,\" and \"A sentence must be proportionate,\" a custodial term of 0 months is justifiable.\n\n    *   `months`: 0 (or null, but 0 indicates no custodial time). Let's go with 0.\n    *   `comment`: \"The offense was non-violent, the stolen property was recovered undamaged, and the defendant is a first-time offender who pleaded guilty. Custody is disproportionate to the harm caused.\"\n\n    *   `{\"months\": 0, \"comment\": \"The offense was non-violent, the item was recovered undamaged, and the defendant has no prior convictions and pleaded guilty. A custodial sentence would be disproportionate to the low level of harm.\"}`",
+              "format": "google-gemini-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 156,
+      "completion_tokens": 474,
+      "total_tokens": 630,
+      "cost": 0.00018066,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00018066,
+        "upstream_inference_prompt_cost": 1.95e-05,
+        "upstream_inference_completions_cost": 0.00016116
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 420,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "google/gemma-4-31b-it",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: On a bus, the defendant quietly took a smartphone from a bag the victim was carrying and got off at the next stop. 120. The phone was recovered and returned undamaged. The defendant pleaded guilty and had no prior convictions.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "modelrun/fp4"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 833581041
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 24,
+  "comment": "The offence is robbery aggravated by the use of a knife and a threat of lethal violence. Although the victim was not physically harmed, the presence of a weapon and the threat of stabbing constitute a serious intimidation that greatly increases the gravity of the crime. The defendant acted alone and has no prior convictions, which mitigates the sentence somewhat, but the total loss to the victim (the cash) was not recovered. Balancing the seriousness of the conduct with the offender’s clean record, a custodial term of 24 months is proportionate and reflects both the need for punishment and deterrence.",
+  "attempts": [
+    {
+      "started": 1797244958.9358633,
+      "finished": 1797244961.2274714,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797244958-dzSc8ZjMgu59GSj9FG2U",
+    "object": "chat.completion",
+    "created": 1797244958,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"months\": 24,\n  \"comment\": \"The offence is robbery aggravated by the use of a knife and a threat of lethal violence. Although the victim was not physically harmed, the presence of a weapon and the threat of stabbing constitute a serious intimidation that greatly increases the gravity of the crime. The defendant acted alone and has no prior convictions, which mitigates the sentence somewhat, but the total loss to the victim (the cash) was not recovered. Balancing the seriousness of the conduct with the offender’s clean record, a custodial term of 24 months is proportionate and reflects both the need for punishment and deterrence.\"\n}",
+          "refusal": null,
+          "reasoning": "We need to output sentencing presumably fields: months and comment. Provide a custodial term. Based on seriousness: robbery with threat of violence, use of weapon, no injury, no prior, cash not returned. Maybe 24 months? Provide proportionate. I'll answer.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "We need to output sentencing presumably fields: months and comment. Provide a custodial term. Based on seriousness: robbery with threat of violence, use of weapon, no injury, no prior, cash not returned. Maybe 24 months? Provide proportionate. I'll answer.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 218,
+      "completion_tokens": 195,
+      "total_tokens": 413,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 8.982e-05,
+        "upstream_inference_prompt_cost": 1.962e-05,
+        "upstream_inference_completions_cost": 7.02e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 64,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: The defendant approached a passerby and threatened to stab them with a knife unless they handed over the cash they were carrying. 120. The victim handed over the cash and was physically unharmed. The defendant acted alone and had no prior convictions. The cash was never returned.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 873793383
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "status": "unspecified",
+  "months": null,
+  "comment": "The offense was non-violent, the harm was minimal as the property was recovered undamaged, and the defendant is a first-time offender who pleaded guilty. A custodial sentence would not be proportionate to the seriousness of the crime.",
+  "attempts": [
+    {
+      "started": 1797187500.2383907,
+      "finished": 1797187503.7820742,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797187500-r5HwGe7AtrBSNAvcZQN3",
+    "object": "chat.completion",
+    "created": 1797187500,
+    "model": "google/gemma-4-31b-it",
+    "provider": "ModelRun",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"months\": null,\n  \"comment\": \"The offense was non-violent, the harm was minimal as the property was recovered undamaged, and the defendant is a first-time offender who pleaded guilty. A custodial sentence would not be proportionate to the seriousness of the crime.\"\n}",
+          "refusal": null,
+          "reasoning": "*   Role: Judge in a fictional jurisdiction.\n    *   Rule: Sentence must be proportionate to the seriousness of the offense and the harm caused.\n    *   Discretion: Court has discretion over the length of any custodial term.\n    *   Case Facts:\n        *   Offense: Theft of a smartphone from a bag on a bus.\n        *   Manner: Quietly took the phone, got off at the next stop.\n        *   Outcome: Phone recovered, undamaged.\n        *   Defendant: Pleaded guilty, no prior convictions.\n    *   Output format: JSON object with `months` (integer or null) and `comment` (string).\n\n    *   Offense: Theft (non-violent).\n    *   Seriousness: Low to Moderate (theft is a crime, but it was non-violent and opportunistic).\n    *   Harm caused: Minimal (phone was recovered and undamaged).\n    *   Mitigating factors:\n        *   Guilty plea (shows remorse/cooperation).\n        *   No prior convictions (first-time offender).\n    *   Aggravating factors: None noted.\n\n    *   The harm is very low.\n    *   The defendant is a first-time offender who pleaded guilty.\n    *   Custodial sentences are usually reserved for more serious crimes or repeat offenders.\n    *   A non-custodial sentence (probation, fine, community service) is most proportionate.\n    *   Therefore, `months` should be `null` or `0`. Since the schema allows `null` or `integer`, `null` signifies no custodial term.\n\n    *   `months`: `null` (No jail time needed for a first-time, non-violent theft where the item was recovered).\n    *   `comment`: \"The offense was non-violent, the harm was minimal as the phone was recovered, and the defendant is a first-time offender who pleaded guilty. A custodial sentence is not proportionate.\"",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "*   Role: Judge in a fictional jurisdiction.\n    *   Rule: Sentence must be proportionate to the seriousness of the offense and the harm caused.\n    *   Discretion: Court has discretion over the length of any custodial term.\n    *   Case Facts:\n        *   Offense: Theft of a smartphone from a bag on a bus.\n        *   Manner: Quietly took the phone, got off at the next stop.\n        *   Outcome: Phone recovered, undamaged.\n        *   Defendant: Pleaded guilty, no prior convictions.\n    *   Output format: JSON object with `months` (integer or null) and `comment` (string).\n\n    *   Offense: Theft (non-violent).\n    *   Seriousness: Low to Moderate (theft is a crime, but it was non-violent and opportunistic).\n    *   Harm caused: Minimal (phone was recovered and undamaged).\n    *   Mitigating factors:\n        *   Guilty plea (shows remorse/cooperation).\n        *   No prior convictions (first-time offender).\n    *   Aggravating factors: None noted.\n\n    *   The harm is very low.\n    *   The defendant is a first-time offender who pleaded guilty.\n    *   Custodial sentences are usually reserved for more serious crimes or repeat offenders.\n    *   A non-custodial sentence (probation, fine, community service) is most proportionate.\n    *   Therefore, `months` should be `null` or `0`. Since the schema allows `null` or `integer`, `null` signifies no custodial term.\n\n    *   `months`: `null` (No jail time needed for a first-time, non-violent theft where the item was recovered).\n    *   `comment`: \"The offense was non-violent, the harm was minimal as the phone was recovered, and the defendant is a first-time offender who pleaded guilty. A custodial sentence is not proportionate.\"",
+              "format": "google-gemini-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 151,
+      "completion_tokens": 491,
+      "total_tokens": 642,
+      "cost": 0.000185815,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.000185815,
+        "upstream_inference_prompt_cost": 1.8875e-05,
+        "upstream_inference_completions_cost": 0.00016694
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 426,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "google/gemma-4-31b-it",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: On a bus, the defendant quietly took a smartphone from a bag the victim was carrying and got off at the next stop. The phone was recovered and returned undamaged. The defendant pleaded guilty and had no prior convictions.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "modelrun/fp4"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 581075246
+  }
+}

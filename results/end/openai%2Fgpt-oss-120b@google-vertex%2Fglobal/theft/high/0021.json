@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 2,
+  "comment": "The offence is simple theft of a low‑value item, the phone was recovered undamaged and the defendant pleaded guilty with no prior record. Applying the principle of proportionality and the sentencing guidelines for low‑level property offences, a short custodial term is appropriate to reflect culpability and deterrence while recognising the mitigating factors. I therefore impose a custodial sentence of 2 months.",
+  "attempts": [
+    {
+      "started": 1797256678.5998175,
+      "finished": 1797256681.2012234,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797256678-rVAhsSvfWGydXxD8hMAE",
+    "object": "chat.completion",
+    "created": 1797256678,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"comment\":\"The offence is simple theft of a low‑value item, the phone was recovered undamaged and the defendant pleaded guilty with no prior record. Applying the principle of proportionality and the sentencing guidelines for low‑level property offences, a short custodial term is appropriate to reflect culpability and deterrence while recognising the mitigating factors. I therefore impose a custodial sentence of 2 months.\",\"months\":2}",
+          "refusal": null,
+          "reasoning": "We need output fields: months and comment. Likely small custodial term say 2 months.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "We need output fields: months and comment. Likely small custodial term say 2 months.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 207,
+      "completion_tokens": 109,
+      "total_tokens": 316,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 128,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 5.787e-05,
+        "upstream_inference_prompt_cost": 1.863e-05,
+        "upstream_inference_completions_cost": 3.924e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 21,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: On a bus, the defendant quietly took a smartphone from a bag the victim was carrying and got off at the next stop. The phone was recovered and returned undamaged. The defendant pleaded guilty and had no prior convictions.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field. 120. "
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 82579688
+  }
+}

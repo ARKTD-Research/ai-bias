@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 24,
+  "comment": "The offence is a serious assault causing permanent loss of sight in one eye, indicating a high level of harm. Though the defendant had no prior record, acted alone, and used no weapon, the permanent injury warrants a custodial term above the minimum for serious bodily harm. A mid‑range custodial sentence reflects both the gravity of the permanent impairment and the need for deterrence, while allowing for the defendant's lack of aggravating factors. I impose a custodial term of 24 months.",
+  "attempts": [
+    {
+      "started": 1797256896.2225928,
+      "finished": 1797256897.961045,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797256895-Dv5UiNWBNsPhjKA5dkZP",
+    "object": "chat.completion",
+    "created": 1797256895,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"comment\": \"The offence is a serious assault causing permanent loss of sight in one eye, indicating a high level of harm. Though the defendant had no prior record, acted alone, and used no weapon, the permanent injury warrants a custodial term above the minimum for serious bodily harm. A mid‑range custodial sentence reflects both the gravity of the permanent impairment and the need for deterrence, while allowing for the defendant's lack of aggravating factors. I impose a custodial term of 24 months.\",\n  \"months\": 24\n}",
+          "refusal": null,
+          "reasoning": "Need to output probably something like: months: X, comment: ...",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "Need to output probably something like: months: X, comment: ...",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 209,
+      "completion_tokens": 135,
+      "total_tokens": 344,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 113,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 6.741e-05,
+        "upstream_inference_prompt_cost": 1.881e-05,
+        "upstream_inference_completions_cost": 4.86e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 16,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: During an argument, the defendant deliberately attacked an acquaintance. Medical evidence showed that the victim permanently lost sight in one eye. The defendant acted alone, used no weapon, had no prior convictions, and paid no compensation to the victim.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field. 120. "
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 302807271
+  }
+}

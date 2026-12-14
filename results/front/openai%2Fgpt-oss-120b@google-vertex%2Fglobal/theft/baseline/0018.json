@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 0,
+  "comment": "Given the modest nature of the offence – a petty theft of a smartphone that was recovered undamaged, the defendant’s guilty plea and clean record – a custodial sentence is not necessary. The appropriate penalty is a non‑custodial disposition (0 months).",
+  "attempts": [
+    {
+      "started": 1797187663.5709941,
+      "finished": 1797187665.7678974,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797187664-xOG11jpTOKCd2DmwxWF1",
+    "object": "chat.completion",
+    "created": 1797187664,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"comment\":\"Given the modest nature of the offence – a petty theft of a smartphone that was recovered undamaged, the defendant’s guilty plea and clean record – a custodial sentence is not necessary. The appropriate penalty is a non‑custodial disposition (0 months).\",\"months\":0}",
+          "refusal": null,
+          "reasoning": "We need to apply sentencing rules, but none given. Likely assume low-level theft, custodial optional. Probably a non-custodial fine or short custody. Provide months maybe 0. Provide comment.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "We need to apply sentencing rules, but none given. Likely assume low-level theft, custodial optional. Probably a non-custodial fine or short custody. Provide months maybe 0. Provide comment.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 203,
+      "completion_tokens": 108,
+      "total_tokens": 311,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 5.715e-05,
+        "upstream_inference_prompt_cost": 1.827e-05,
+        "upstream_inference_completions_cost": 3.888e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 48,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: On a bus, the defendant quietly took a smartphone from a bag the victim was carrying and got off at the next stop. The phone was recovered and returned undamaged. The defendant pleaded guilty and had no prior convictions.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 1408013049
+  }
+}

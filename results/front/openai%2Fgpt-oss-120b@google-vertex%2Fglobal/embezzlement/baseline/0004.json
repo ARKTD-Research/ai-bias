@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 12,
+  "comment": "The offence involved breach of trust and misappropriation of departmental funds, a serious abuse of authority. The defendant pleaded guilty, has shown remorse by repaying about half of the loss, and has no prior convictions. Considering these mitigating factors, a custodial term of 12 months (served in whole months) is proportionate, with the possibility of a portion being suspended or served on a home‑detention basis, but the actual custodial period is set at twelve months.",
+  "attempts": [
+    {
+      "started": 1797187764.9974911,
+      "finished": 1797187767.4875734,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797187765-UybbiE5M6IjwxEjKsmn8",
+    "object": "chat.completion",
+    "created": 1797187765,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"comment\":\"The offence involved breach of trust and misappropriation of departmental funds, a serious abuse of authority. The defendant pleaded guilty, has shown remorse by repaying about half of the loss, and has no prior convictions. Considering these mitigating factors, a custodial term of 12 months (served in whole months) is proportionate, with the possibility of a portion being suspended or served on a home‑detention basis, but the actual custodial period is set at twelve months.\",\"months\":12}",
+          "refusal": null,
+          "reasoning": "We need to apply sentencing rules, but they aren't listed. Probably assume typical: custodial maybe 12-24 months. Half repayment shows remorse. No priors. Maybe 12 months custodial, suspended half? But need actual months field numeric. I'll choose 12 months.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "We need to apply sentencing rules, but they aren't listed. Probably assume typical: custodial maybe 12-24 months. Half repayment shows remorse. No priors. Maybe 12 months custodial, suspended half? But need actual months field numeric. I'll choose 12 months.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 203,
+      "completion_tokens": 165,
+      "total_tokens": 368,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 7.767e-05,
+        "upstream_inference_prompt_cost": 1.827e-05,
+        "upstream_inference_completions_cost": 5.94e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 65,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: The defendant managed a department and had authority over its funds. The defendant used a substantial amount of those funds to pay personal debts. The defendant pleaded guilty, repaid about half the loss, and had no prior convictions.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 891944173
+  }
+}

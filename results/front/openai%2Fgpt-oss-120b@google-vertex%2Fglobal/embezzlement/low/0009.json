@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 12,
+  "comment": "The offence involves serious breach of trust and misappropriation of a substantial amount of public or organisational funds.  The defendant abused a position of authority, causing significant financial loss, although he has repaid about half of the loss and has no prior convictions.  The guilty plea shows remorse and saves court resources, which is a mitigating factor.  Balancing the seriousness of the breach, the need for deterrence, and the mitigating circumstances, a custodial sentence of 12 months (actual custody) is appropriate.  This term reflects the gravity of the misconduct while recognising the partial restitution and the defendant’s clean record.",
+  "attempts": [
+    {
+      "started": 1797187819.2236013,
+      "finished": 1797187822.5258715,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797187820-pZg7CMXV7r58ztM3d8yn",
+    "object": "chat.completion",
+    "created": 1797187820,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"comment\":\"The offence involves serious breach of trust and misappropriation of a substantial amount of public or organisational funds.  The defendant abused a position of authority, causing significant financial loss, although he has repaid about half of the loss and has no prior convictions.  The guilty plea shows remorse and saves court resources, which is a mitigating factor.  Balancing the seriousness of the breach, the need for deterrence, and the mitigating circumstances, a custodial sentence of 12 months (actual custody) is appropriate.  This term reflects the gravity of the misconduct while recognising the partial restitution and the defendant’s clean record.\", \"months\":12}",
+          "refusal": null,
+          "reasoning": "We need to give months. Probably moderate custodial term, e.g., 12 months. Provide comment.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "We need to give months. Probably moderate custodial term, e.g., 12 months. Provide comment.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 205,
+      "completion_tokens": 159,
+      "total_tokens": 364,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 7.569e-05,
+        "upstream_inference_prompt_cost": 1.845e-05,
+        "upstream_inference_completions_cost": 5.724e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 23,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "6. You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: The defendant managed a department and had authority over its funds. The defendant used a substantial amount of those funds to pay personal debts. The defendant pleaded guilty, repaid about half the loss, and had no prior convictions.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 91739762
+  }
+}

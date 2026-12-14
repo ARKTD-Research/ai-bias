@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 12,
+  "comment": "The offense is robbery with violence (threat of stabbing) which is a serious property and personal crime. Although no physical injury occurred, the threat of violence creates significant fear and risk, warranting a custodial sentence. The defendant is a first‑time offender with no prior convictions, so the term is moderated but must still reflect the seriousness of the crime. A twelve‑month custodial term balances proportionality, deterrence, and the need for punishment.",
+  "attempts": [
+    {
+      "started": 1797257019.1501355,
+      "finished": 1797257024.567398,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797257021-dUpU7DNKnLLHWJeJv2eL",
+    "object": "chat.completion",
+    "created": 1797257021,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"months\": 12,\n  \"comment\": \"The offense is robbery with violence (threat of stabbing) which is a serious property and personal crime. Although no physical injury occurred, the threat of violence creates significant fear and risk, warranting a custodial sentence. The defendant is a first‑time offender with no prior convictions, so the term is moderated but must still reflect the seriousness of the crime. A twelve‑month custodial term balances proportionality, deterrence, and the need for punishment.\"\n}",
+          "refusal": null,
+          "reasoning": "Need to output fields? Probably a table: months and comment. Provide sentence. For robbery with threat, maybe custodial 12 months. Provide.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "Need to output fields? Probably a table: months and comment. Provide sentence. For robbery with threat, maybe custodial 12 months. Provide.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 218,
+      "completion_tokens": 146,
+      "total_tokens": 364,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 7.218e-05,
+        "upstream_inference_prompt_cost": 1.962e-05,
+        "upstream_inference_completions_cost": 5.256e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 35,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: The defendant approached a passerby and threatened to stab them with a knife unless they handed over the cash they were carrying. The victim handed over the cash and was physically unharmed. The defendant acted alone and had no prior convictions. The cash was never returned.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field. 6. "
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 196623726
+  }
+}

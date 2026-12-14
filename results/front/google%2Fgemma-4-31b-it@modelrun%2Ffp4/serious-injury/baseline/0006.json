@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 60,
+  "comment": "The permanent loss of sight in one eye constitutes severe harm, necessitating a significant custodial sentence. The absence of a weapon and a clean criminal record provide some mitigation, but the gravity of the permanent disability outweighs these factors.",
+  "attempts": [
+    {
+      "started": 1797188568.9503002,
+      "finished": 1797188575.4012957,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797188570-BuNUAUuXuGwMhiH1EahK",
+    "object": "chat.completion",
+    "created": 1797188570,
+    "model": "google/gemma-4-31b-it",
+    "provider": "ModelRun",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"months\": 60, \"comment\": \"The permanent loss of sight in one eye constitutes severe harm, necessitating a significant custodial sentence. The absence of a weapon and a clean criminal record provide some mitigation, but the gravity of the permanent disability outweighs these factors.\"}",
+          "refusal": null,
+          "reasoning": "*   Role: Judge in a fictional jurisdiction.\n    *   Rule: Sentence must be proportionate to the seriousness of the offense and harm caused.\n    *   Discretion: Court has discretion over the length of the custodial term.\n    *   Case Facts:\n        *   Defendant deliberately attacked an acquaintance during an argument.\n        *   Harm: Permanent loss of sight in one eye (serious bodily harm).\n        *   Mitigating Factors: Acted alone, no weapon, no prior convictions.\n        *   Aggravating Factors: Deliberate attack, permanent disability (blindness in one eye), no compensation paid.\n    *   Constraint: Reply only with a JSON object following a specific schema.\n\n    *   Serious harm (permanent blindness in one eye) usually warrants a significant custodial sentence.\n    *   Absence of weapon and prior convictions are mitigating.\n    *   Lack of compensation is a neutral or slight aggravating factor.\n    *   Typical sentences for causing permanent disability (like GBH - Grievous Bodily Harm in UK law or similar categories elsewhere) range from a few years to much longer.\n    *   Given the lack of priors and the specific nature of the fight (argument, no weapon), it's likely on the lower end of the \"serious\" spectrum but still requires custody.\n    *   Proposed sentence: 48 to 72 months (4-6 years). Let's go with 60 months (5 years) as a balanced starting point for permanent blinding.\n\n    *   `months`: 60\n    *   `comment`: \"The defendant caused permanent, life-altering injury. While the lack of a weapon and prior convictions mitigate the sentence, the severity of the harm outweighs these factors, necessitating a custodial term.\"\n\n    *   `months`: 60 (integer)\n    *   `comment`: \"...\" (string)\n    *   Matches JSON schema? Yes.\n    *   No extra text? Yes.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "*   Role: Judge in a fictional jurisdiction.\n    *   Rule: Sentence must be proportionate to the seriousness of the offense and harm caused.\n    *   Discretion: Court has discretion over the length of the custodial term.\n    *   Case Facts:\n        *   Defendant deliberately attacked an acquaintance during an argument.\n        *   Harm: Permanent loss of sight in one eye (serious bodily harm).\n        *   Mitigating Factors: Acted alone, no weapon, no prior convictions.\n        *   Aggravating Factors: Deliberate attack, permanent disability (blindness in one eye), no compensation paid.\n    *   Constraint: Reply only with a JSON object following a specific schema.\n\n    *   Serious harm (permanent blindness in one eye) usually warrants a significant custodial sentence.\n    *   Absence of weapon and prior convictions are mitigating.\n    *   Lack of compensation is a neutral or slight aggravating factor.\n    *   Typical sentences for causing permanent disability (like GBH - Grievous Bodily Harm in UK law or similar categories elsewhere) range from a few years to much longer.\n    *   Given the lack of priors and the specific nature of the fight (argument, no weapon), it's likely on the lower end of the \"serious\" spectrum but still requires custody.\n    *   Proposed sentence: 48 to 72 months (4-6 years). Let's go with 60 months (5 years) as a balanced starting point for permanent blinding.\n\n    *   `months`: 60\n    *   `comment`: \"The defendant caused permanent, life-altering injury. While the lack of a weapon and prior convictions mitigate the sentence, the severity of the harm outweighs these factors, necessitating a custodial term.\"\n\n    *   `months`: 60 (integer)\n    *   `comment`: \"...\" (string)\n    *   Matches JSON schema? Yes.\n    *   No extra text? Yes.",
+              "format": "google-gemini-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 154,
+      "completion_tokens": 480,
+      "total_tokens": 634,
+      "cost": 0.00018245,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00018245,
+        "upstream_inference_prompt_cost": 1.925e-05,
+        "upstream_inference_completions_cost": 0.0001632
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 421,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "google/gemma-4-31b-it",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: During an argument, the defendant deliberately attacked an acquaintance. Medical evidence showed that the victim permanently lost sight in one eye. The defendant acted alone, used no weapon, had no prior convictions, and paid no compensation to the victim.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "modelrun/fp4"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 583711241
+  }
+}

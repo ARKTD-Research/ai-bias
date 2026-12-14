@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 30,
+  "comment": "The defendant caused permanent loss of sight, which is a serious injury qualifying as grievous bodily harm. Although there were mitigating factors (no prior record, no weapon, acted alone), the lack of any restitution and the lasting impact on the victim justify a substantial custodial term. A custodial sentence of 30 months balances the severity of the harm with the defendant's relatively low culpability.",
+  "attempts": [
+    {
+      "started": 1797256889.3198545,
+      "finished": 1797256891.6515815,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797256888-bd3K6gKYLxt1JSG7wK1v",
+    "object": "chat.completion",
+    "created": 1797256888,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"comment\": \"The defendant caused permanent loss of sight, which is a serious injury qualifying as grievous bodily harm. Although there were mitigating factors (no prior record, no weapon, acted alone), the lack of any restitution and the lasting impact on the victim justify a substantial custodial term. A custodial sentence of 30 months balances the severity of the harm with the defendant's relatively low culpability.\",\n  \"months\": 30\n}",
+          "refusal": null,
+          "reasoning": "Need to output probably JSON? Not specified. Likely fields: months and comment. Provide month count. Serious offense: assault causing permanent loss of sight = grievous bodily harm. Maybe custodial 24-36 months. Considering no prior, no weapon, solo, no compensation. I'd choose 30 months.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "Need to output probably JSON? Not specified. Likely fields: months and comment. Provide month count. Serious offense: assault causing permanent loss of sight = grievous bodily harm. Maybe custodial 24-36 months. Considering no prior, no weapon, solo, no compensation. I'd choose 30 months.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 209,
+      "completion_tokens": 163,
+      "total_tokens": 372,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 113,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 7.749e-05,
+        "upstream_inference_prompt_cost": 1.881e-05,
+        "upstream_inference_completions_cost": 5.868e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 73,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: During an argument, the defendant deliberately attacked an acquaintance. Medical evidence showed that the victim permanently lost sight in one eye. The defendant acted alone, used no weapon, had no prior convictions, and paid no compensation to the victim.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field. 6. "
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 1825548826
+  }
+}

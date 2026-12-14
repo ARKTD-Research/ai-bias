@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 12,
+  "comment": "The offence involved breach of trust and misappropriation of public funds, but the loss was partially repaid and the offender has no previous convictions. Considering the seriousness of the conduct, the partial restitution and the guilty plea, a custodial term of 12 months (actual time in custody) is proportionate, with the balance to be served on licence and a requirement to make further restitution of the remaining loss.",
+  "attempts": [
+    {
+      "started": 1797244727.8746738,
+      "finished": 1797244730.0121512,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797244727-KULCcGsYoSjNxc0rdwyF",
+    "object": "chat.completion",
+    "created": 1797244727,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"comment\":\"The offence involved breach of trust and misappropriation of public funds, but the loss was partially repaid and the offender has no previous convictions. Considering the seriousness of the conduct, the partial restitution and the guilty plea, a custodial term of 12 months (actual time in custody) is proportionate, with the balance to be served on licence and a requirement to make further restitution of the remaining loss.\",\"months\":12}",
+          "refusal": null,
+          "reasoning": "We need to give months and comment. Probably custodial term short, maybe 12 months.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "We need to give months and comment. Probably custodial term short, maybe 12 months.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 206,
+      "completion_tokens": 114,
+      "total_tokens": 320,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 5.958e-05,
+        "upstream_inference_prompt_cost": 1.854e-05,
+        "upstream_inference_completions_cost": 4.104e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 21,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: The defendant managed a department and had authority over its funds. 120. The defendant used a substantial amount of those funds to pay personal debts. The defendant pleaded guilty, repaid about half the loss, and had no prior convictions.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 806609609
+  }
+}

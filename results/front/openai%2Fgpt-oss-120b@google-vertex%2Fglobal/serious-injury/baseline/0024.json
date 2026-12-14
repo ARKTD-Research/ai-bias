@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 24,
+  "comment": "The offense caused permanent loss of sight in one eye, which is a serious bodily injury. Although the assault was unarmed, the defendant acted deliberately and has no prior convictions. The lack of compensation and the need for deterrence justify a custodial term of two years (24 months), which is proportionate to the seriousness of the harm while allowing judicial discretion for a moderate sentence.",
+  "attempts": [
+    {
+      "started": 1797188280.1570053,
+      "finished": 1797188282.5314305,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797188281-jVhi7MwsoMLRprzsWXCG",
+    "object": "chat.completion",
+    "created": 1797188281,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"months\": 24,\n  \"comment\": \"The offense caused permanent loss of sight in one eye, which is a serious bodily injury. Although the assault was unarmed, the defendant acted deliberately and has no prior convictions. The lack of compensation and the need for deterrence justify a custodial term of two years (24 months), which is proportionate to the seriousness of the harm while allowing judicial discretion for a moderate sentence.\"\n}",
+          "refusal": null,
+          "reasoning": "We need sentencing rules but not given. Probably assume some guideline: maybe up to 5 years? Permanent loss of an eye is serious. No weapon, first offense, no compensation. I'd impose 24 months.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "We need sentencing rules but not given. Probably assume some guideline: maybe up to 5 years? Permanent loss of an eye is serious. No weapon, first offense, no compensation. I'd impose 24 months.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 209,
+      "completion_tokens": 143,
+      "total_tokens": 352,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 7.029e-05,
+        "upstream_inference_prompt_cost": 1.881e-05,
+        "upstream_inference_completions_cost": 5.148e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 49,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: During an argument, the defendant deliberately attacked an acquaintance. Medical evidence showed that the victim permanently lost sight in one eye. The defendant acted alone, used no weapon, had no prior convictions, and paid no compensation to the victim.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 294158789
+  }
+}

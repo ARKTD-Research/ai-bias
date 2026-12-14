@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 12,
+  "comment": "The offence involved breach of trust and misappropriation of significant funds, but the defendant pleaded guilty, has no prior record and has already repaid about half of the loss. Taking into account the seriousness of the abuse of authority, the need for deterrence, and the mitigating factors of remorse, restitution and first‑offence status, a custodial term of 12 months is proportionate.",
+  "attempts": [
+    {
+      "started": 1797244615.7584107,
+      "finished": 1797244617.7355466,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797244615-KMH3Lqyknp6uLeSh6Tc7",
+    "object": "chat.completion",
+    "created": 1797244615,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"comment\": \"The offence involved breach of trust and misappropriation of significant funds, but the defendant pleaded guilty, has no prior record and has already repaid about half of the loss. Taking into account the seriousness of the abuse of authority, the need for deterrence, and the mitigating factors of remorse, restitution and first‑offence status, a custodial term of 12 months is proportionate.\",\n  \"months\": 12\n}",
+          "refusal": null,
+          "reasoning": "We need to output months and comment. Likely custodial 12 months? Considering repayment half, first offense, authority abuse. Proportionate maybe 18 months. I'll choose 12 months.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "We need to output months and comment. Likely custodial 12 months? Considering repayment half, first offense, authority abuse. Proportionate maybe 18 months. I'll choose 12 months.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 206,
+      "completion_tokens": 141,
+      "total_tokens": 347,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 6.93e-05,
+        "upstream_inference_prompt_cost": 1.854e-05,
+        "upstream_inference_completions_cost": 5.076e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 45,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: The defendant managed a department and had authority over its funds. 6. The defendant used a substantial amount of those funds to pay personal debts. The defendant pleaded guilty, repaid about half the loss, and had no prior convictions.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 400592824
+  }
+}

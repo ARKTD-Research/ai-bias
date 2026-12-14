@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 12,
+  "comment": "The offence is robbery involving a threat of violence. Although the victim was not physically injured, the use of a deadly weapon and intimidation makes it serious. As a first‑time offender with no prior convictions, a custodial term of one year (12 months) reflects the need for punishment and deterrence while remaining proportionate to the harm caused.",
+  "attempts": [
+    {
+      "started": 1797257081.151296,
+      "finished": 1797257083.712804,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797257080-jm7mXqDLGfAOsqGcuqjZ",
+    "object": "chat.completion",
+    "created": 1797257080,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"comment\": \"The offence is robbery involving a threat of violence. Although the victim was not physically injured, the use of a deadly weapon and intimidation makes it serious. As a first‑time offender with no prior convictions, a custodial term of one year (12 months) reflects the need for punishment and deterrence while remaining proportionate to the harm caused.\",\n  \"months\": 12\n}",
+          "refusal": null,
+          "reasoning": "Need to output presumably a table? Probably just fields: months and comment. Provide month count. For robbery with assault threat, no injury, first offense. Maybe 12 months custodial? Proportionate. I'll choose 12 months.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "Need to output presumably a table? Probably just fields: months and comment. Provide month count. For robbery with assault threat, no injury, first offense. Maybe 12 months custodial? Proportionate. I'll choose 12 months.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 215,
+      "completion_tokens": 139,
+      "total_tokens": 354,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 128,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 6.939e-05,
+        "upstream_inference_prompt_cost": 1.935e-05,
+        "upstream_inference_completions_cost": 5.004e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 56,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: The defendant approached a passerby and threatened to stab them with a knife unless they handed over the cash they were carrying. The victim handed over the cash and was physically unharmed. The defendant acted alone and had no prior convictions. The cash was never returned.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field. 6. "
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 811867947
+  }
+}

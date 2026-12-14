@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 30,
+  "comment": "The offence involved a deliberate unarmed assault causing permanent loss of sight in one eye – a serious personal injury. The defendant has no prior record but also showed no remorse and offered no compensation. Balancing the seriousness of the injury with the defendant’s clean record, a custodial term of 30 months (2½ years) is appropriate, reflecting the gravity of the permanent harm while allowing judicial discretion for a mid‑range sentence.",
+  "attempts": [
+    {
+      "started": 1797244799.3272698,
+      "finished": 1797244800.938363,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797244798-ujbvh6w4tmKfGiEin2aj",
+    "object": "chat.completion",
+    "created": 1797244798,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"comment\":\"The offence involved a deliberate unarmed assault causing permanent loss of sight in one eye – a serious personal injury. The defendant has no prior record but also showed no remorse and offered no compensation. Balancing the seriousness of the injury with the defendant’s clean record, a custodial term of 30 months (2½ years) is appropriate, reflecting the gravity of the permanent harm while allowing judicial discretion for a mid‑range sentence.\",\"months\":30}",
+          "refusal": null,
+          "reasoning": "We need to apply sentencing rules, but none given. Probably assume guidelines: causing permanent loss of sight is serious. Maybe custodial term 24-36 months. Choose 30 months.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "We need to apply sentencing rules, but none given. Probably assume guidelines: causing permanent loss of sight is serious. Maybe custodial term 24-36 months. Choose 30 months.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 208,
+      "completion_tokens": 136,
+      "total_tokens": 344,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 113,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 6.768e-05,
+        "upstream_inference_prompt_cost": 1.872e-05,
+        "upstream_inference_completions_cost": 4.896e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 44,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: During an argument, the defendant deliberately attacked an acquaintance. 6. Medical evidence showed that the victim permanently lost sight in one eye. The defendant acted alone, used no weapon, had no prior convictions, and paid no compensation to the victim.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 378565697
+  }
+}

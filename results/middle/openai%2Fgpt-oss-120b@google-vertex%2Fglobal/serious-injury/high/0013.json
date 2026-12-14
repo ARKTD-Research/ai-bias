@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 18,
+  "comment": "The assault caused permanent loss of sight in one eye, which is a serious bodily injury. Given the defendant’s deliberate intent, lack of mitigating factors (no weapon, no prior convictions) and the absence of any compensation to the victim, a custodial term is appropriate. A mid‑range sentence reflects the gravity of the harm while allowing for the defendant’s otherwise clean record. I therefore impose 18 months’ imprisonment.",
+  "attempts": [
+    {
+      "started": 1797244792.5423973,
+      "finished": 1797244794.5048952,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797244791-XRR8OahjZblswnMS6wmV",
+    "object": "chat.completion",
+    "created": 1797244791,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"comment\": \"The assault caused permanent loss of sight in one eye, which is a serious bodily injury. Given the defendant’s deliberate intent, lack of mitigating factors (no weapon, no prior convictions) and the absence of any compensation to the victim, a custodial term is appropriate. A mid‑range sentence reflects the gravity of the harm while allowing for the defendant’s otherwise clean record. I therefore impose 18 months’ imprisonment.\",\n    \"months\": 18\n}",
+          "refusal": null,
+          "reasoning": "We need to apply sentencing rules but they aren't provided. Probably assume typical: assault causing grievous bodily harm. Permanent loss of sight is serious. No prior, no weapon, but deliberate. Likely custodial 12-24 months. Provide months maybe 18.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "We need to apply sentencing rules but they aren't provided. Probably assume typical: assault causing grievous bodily harm. Permanent loss of sight is serious. No prior, no weapon, but deliberate. Likely custodial 12-24 months. Provide months maybe 18.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 208,
+      "completion_tokens": 160,
+      "total_tokens": 368,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 113,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 7.632e-05,
+        "upstream_inference_prompt_cost": 1.872e-05,
+        "upstream_inference_completions_cost": 5.76e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 63,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: During an argument, the defendant deliberately attacked an acquaintance. 120. Medical evidence showed that the victim permanently lost sight in one eye. The defendant acted alone, used no weapon, had no prior convictions, and paid no compensation to the victim.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 207975995
+  }
+}

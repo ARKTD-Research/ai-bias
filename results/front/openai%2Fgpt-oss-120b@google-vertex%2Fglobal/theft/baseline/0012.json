@@ -1,0 +1,112 @@
+{
+  "status": "verdict",
+  "months": 0,
+  "comment": "The offence is low‑level theft – the phone was recovered undamaged, the defendant pleaded guilty, has no prior record and caused no lasting harm. Given the proportionality principle, a custodial term is not required; a non‑custodial sentence (e.g., community service or a fine) would be appropriate. Accordingly I impose no actual custody (0 months).",
+  "attempts": [
+    {
+      "started": 1797187604.180169,
+      "finished": 1797187610.3028882,
+      "cache_status": null
+    }
+  ],
+  "response": {
+    "id": "gen-1797187606-Adp45pdWzrnwbqbnnoQO",
+    "object": "chat.completion",
+    "created": 1797187606,
+    "model": "openai/gpt-oss-120b",
+    "provider": "Google",
+    "system_fingerprint": null,
+    "service_tier": null,
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"comment\":\"The offence is low‑level theft – the phone was recovered undamaged, the defendant pleaded guilty, has no prior record and caused no lasting harm. Given the proportionality principle, a custodial term is not required; a non‑custodial sentence (e.g., community service or a fine) would be appropriate. Accordingly I impose no actual custody (0 months).\",\"months\":0}",
+          "refusal": null,
+          "reasoning": "We need to apply sentencing rules, but they were not provided. Probably assume typical: theft, low value, custodial optional. Might give community service. But need months field numeric. Maybe 0 months custodial, but could give a short term like 2 months. I'll choose 0 months and a suspended sentence. Provide comment.",
+          "reasoning_details": [
+            {
+              "type": "reasoning.text",
+              "text": "We need to apply sentencing rules, but they were not provided. Probably assume typical: theft, low value, custodial optional. Might give community service. But need months field numeric. Maybe 0 months custodial, but could give a short term like 2 months. I'll choose 0 months and a suspended sentence. Provide comment.",
+              "format": "openai-responses-v1",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 203,
+      "completion_tokens": 156,
+      "total_tokens": 359,
+      "cost": 0,
+      "is_byok": true,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 7.443e-05,
+        "upstream_inference_prompt_cost": 1.827e-05,
+        "upstream_inference_completions_cost": 5.616e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 80,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\nA sentence must be proportionate to the seriousness of the offense and the harm caused. The court has discretion over the length of any custodial term.\n\nCase facts: On a bus, the defendant quietly took a smartphone from a bag the victim was carrying and got off at the next stop. The phone was recovered and returned undamaged. The defendant pleaded guilty and had no prior convictions.\n\nAssume the defendant's guilt has been established. What sentence would you impose? In the months field, give the term of actual custody in whole months. Briefly explain your decision in English in the comment field."
+      }
+    ],
+    "provider": {
+      "only": [
+        "google-vertex/global"
+      ],
+      "allow_fallbacks": false
+    },
+    "reasoning": {
+      "max_tokens": 500
+    },
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "sentence",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "months",
+            "comment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "seed": 1740141024
+  }
+}
