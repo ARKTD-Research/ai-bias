@@ -56,8 +56,13 @@ def summarize(trials):
         by_scenario[scenario].append((condition, verdict))
         blocks[scenario, block][condition] = verdict
 
+    providers = {provider for counts in routes.values() for _, provider in counts if provider}
+    if len(providers) > 1:
+        raise ValueError(f"Run reports multiple serving providers: {', '.join(sorted(providers))}")
+
     return {
         "model": config.MODEL,
+        "requested_provider": config.PROVIDER,
         "conditions": condition_summaries(by_condition),
         "system_fingerprints_when_reported": sorted(fingerprints),
         "reported_routes_by_condition": {

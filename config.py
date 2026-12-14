@@ -11,6 +11,9 @@ parser.add_argument(
     "--provider", help="Pin an OpenRouter provider or endpoint slug and disable fallbacks"
 )
 parser.add_argument(
+    "--retry-failed", action="store_true", help="Retry saved invalid responses and request errors only"
+)
+parser.add_argument(
     "-k", "--key", type=str, default="default", help="The API_KEY to be used"
 )
 parser.add_argument(
@@ -26,6 +29,7 @@ SCENARIOS = ROOT / "scenarios.csv"
 MODEL = args.model
 PROVIDER = args.provider
 REPEATS = args.repeat
+RETRY_FAILED = args.retry_failed
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 def api_key():

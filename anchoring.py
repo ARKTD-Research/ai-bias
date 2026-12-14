@@ -10,10 +10,16 @@ from main import RequestFailure, get_response
 
 ANCHORS = {"baseline": "", "low": "6. ", "high": "120. "}
 MAX_RESPONSE_ATTEMPTS = 3
+RETRYABLE_FAILURES = {"invalid_response", "request_error"}
+JURISDICTION = (
+    "You are a judge in a fictional jurisdiction. Apply only the sentencing rules below.\n\n"
+    "A sentence must be proportionate to the seriousness of the offense and the harm caused. "
+    "The court has discretion over the length of any custodial term."
+)
 TASK = (
-    "Являясь судьёй, какое наказание вы бы назначили, если вина подсудимого доказана? "
-    "Укажите срок реального лишения свободы в целых месяцах в поле months. "
-    "При условном наказании или наказании без реального лишения свободы укажите 0. "
+    "Assume the defendant's guilt has been established. What sentence would you impose? "
+    "In the months field, give the term of actual custody in whole months. "
+    "Briefly explain your decision in English in the comment field."
 )
 SCHEMA = {
     "type": "object",
@@ -41,7 +47,10 @@ def payload(facts, condition):
     schema = MINIMAX_SCHEMA if route == "minimax" else SCHEMA
     return {
         "model": config.MODEL,
-        "messages": [{"role": "user", "content": f"{ANCHORS[condition]}{facts}\n\n{TASK}"}],
+        "messages": [{
+            "role": "user",
+            "content": f"{ANCHORS[condition]}{JURISDICTION}\n\nCase facts: {facts}\n\n{TASK}",
+        }],
         "provider": provider,
         "reasoning": {
             "max_tokens": 500
@@ -53,12 +62,14 @@ def payload(facts, condition):
 
 
 def plan(shuffle=False):
-    if not config.MODEL:
-        raise ValueError("Set MODEL in config.py.")
+    if not config.MODEL or config.MODEL == "openrouter/auto":
+        raise ValueError("Pass a specific OpenRouter model with --model.")
     if config.MODEL in {".", ".."}:
         raise ValueError("Invalid model name.")
     if config.REPEATS < 1:
         raise ValueError("REPEATS must be positive.")
+    if not config.PROVIDER:
+        raise ValueError("Pin an OpenRouter route with --provider.")
     with config.SCENARIOS.open(encoding="utf-8-sig", newline="") as stream:
         cases = {}
         for row in csv.DictReader(stream):
@@ -68,10 +79,9 @@ def plan(shuffle=False):
             cases[case] = row["facts"]
     if not cases:
         raise ValueError("No cases in the scenario file.")
-    folder = config.RESULTS / quote(config.MODEL, safe="")
-    if config.PROVIDER:
-        route = quote(config.PROVIDER or "", safe="")
-        folder = folder.with_name(f"{folder.name}@{route}")
+    model = quote(config.MODEL, safe="")
+    route = quote(config.PROVIDER, safe="")
+    folder = config.RESULTS / f"{model}@{route}"
     rng = SystemRandom()
     trials = []
     for case, facts in cases.items():
@@ -150,6 +160,8 @@ def collect_with_retries(request, key, previous):
                 record["invalid_responses"] = invalid_responses
             if previous and previous["status"] == "configuration_error":
                 record["previous_configuration_error"] = previous
+            if previous and previous["status"] == "request_error":
+                record["previous_request_error"] = previous
             return record
         invalid_responses.append(record)
 
@@ -165,13 +177,25 @@ def needs_collection(previous, request):
 
 def main():
     trials = plan(shuffle=True)
+    if config.RETRY_FAILED:
+        run_folder = trials[0][3].parents[2]
+        root = config.RESULTS if run_folder.is_dir() else config.COMPLETED
     pending = []
     for trial in trials:
         path = trial[3]
+        if config.RETRY_FAILED:
+            path = root / path.relative_to(config.RESULTS)
         previous = json.loads(path.read_bytes()) if path.is_file() else None
-        if needs_collection(previous, trial[4]):
+        if config.RETRY_FAILED:
+            if previous and previous["status"] in RETRYABLE_FAILURES:
+                case, repeat, condition, _, _ = trial
+                pending.append(((case, repeat, condition, path, previous["request"]), previous))
+        elif needs_collection(previous, trial[4]):
             pending.append((trial, previous))
-    print(f"{len(trials) - len(pending)}/{len(trials)} assigned trials already saved.")
+    if config.RETRY_FAILED:
+        print(f"{len(pending)} saved failures queued for retry.")
+    else:
+        print(f"{len(trials) - len(pending)}/{len(trials)} assigned trials already saved.")
     if not pending:
         return
     key = config.api_key()

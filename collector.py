@@ -1,5 +1,4 @@
-﻿"""Export the saved follow-up trials to results/results.csv."""
-import csv
+﻿import csv
 import json
 from urllib.parse import unquote
 
@@ -16,7 +15,8 @@ def rows():
         if not path.stem.isascii() or not path.stem.isdecimal():
             continue
         relative = path.relative_to(config.RESULTS)
-        model, case, condition, _ = relative.parts
+        run, case, condition, _ = relative.parts
+        model = run.partition("@")[0]
         record = json.loads(path.read_bytes())
         response = record["response"]
         if not isinstance(response, dict):
